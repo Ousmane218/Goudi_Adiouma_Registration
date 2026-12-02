@@ -17,7 +17,8 @@ describe('App single-page markup', () => {
     expect(html).toContain('Register');
     expect(html).toContain('Organizer sign in');
 
-    // Keeps Download PDF hidden while signed out and omits event logistics
+    // Keeps organizer list and Download PDF hidden while signed out and omits event logistics
+    expect(html).not.toContain('Registered Students');
     expect(html).not.toContain('Download PDF');
     expect(html).not.toMatch(/curfew|transport|location/i);
   });

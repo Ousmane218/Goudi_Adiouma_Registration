@@ -1,7 +1,8 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   checkIsOrganizer,
   fetchAllRegistrations,
+  type Registration,
   signInOrganizer,
   signOutOrganizer,
   submitRegistration,
@@ -26,8 +27,28 @@ export function App() {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [isLoadingList, setIsLoadingList] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+
+  const loadRegistrations = useCallback(async () => {
+    setListError(null);
+    setIsLoadingList(true);
+    try {
+      const rows = await fetchAllRegistrations();
+      setRegistrations(rows);
+    } catch (err) {
+      setListError(
+        err instanceof Error
+          ? err.message
+          : 'Could not load registrations. Please try again.'
+      );
+    } finally {
+      setIsLoadingList(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -36,6 +57,9 @@ export function App() {
       const authorized = await checkIsOrganizer();
       if (active) {
         setIsOrganizer(authorized);
+        if (!authorized) {
+          setRegistrations([]);
+        }
       }
     }
 
@@ -53,6 +77,7 @@ export function App() {
       if (!session) {
         if (active) {
           setIsOrganizer(false);
+          setRegistrations([]);
         }
         return;
       }
@@ -64,6 +89,12 @@ export function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (isOrganizer) {
+      void loadRegistrations();
+    }
+  }, [isOrganizer, loadRegistrations]);
 
   async function handleRegistrationSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,6 +120,9 @@ export function App() {
         type: 'success',
         text: 'Registration saved.',
       });
+      if (isOrganizer) {
+        void loadRegistrations();
+      }
     } catch (err) {
       setStatus({
         type: 'error',
@@ -123,8 +157,10 @@ export function App() {
 
   async function handleOrganizerSignOut() {
     setExportError(null);
+    setListError(null);
     await signOutOrganizer();
     setIsOrganizer(false);
+    setRegistrations([]);
   }
 
   async function handleDownloadPdf() {
@@ -132,9 +168,10 @@ export function App() {
     setIsExporting(true);
 
     try {
-      const registrations = await fetchAllRegistrations();
+      const latestRegistrations = await fetchAllRegistrations();
+      setRegistrations(latestRegistrations);
       const { downloadRegistrationsPdf } = await import('./lib/pdf');
-      await downloadRegistrationsPdf(registrations);
+      await downloadRegistrationsPdf(latestRegistrations);
     } catch (err) {
       setExportError(
         err instanceof Error ? err.message : 'Could not generate PDF. Please try again.'
@@ -205,9 +242,62 @@ export function App() {
               </p>
             )}
           </form>
+        </section>
 
-          {isOrganizer && (
-            <div className="organizer-bar" aria-label="Organizer controls">
+        {isOrganizer && (
+          <section
+            className="card organizer-list-card"
+            aria-label="Registered students"
+          >
+            <div className="organizer-list-header">
+              <div>
+                <p className="eyebrow">Organizer</p>
+                <h2 className="list-title">
+                  Registered Students ({registrations.length})
+                </h2>
+              </div>
+              <button
+                className="refresh-link"
+                type="button"
+                onClick={() => void loadRegistrations()}
+                disabled={isLoadingList}
+              >
+                {isLoadingList ? 'Refreshing...' : 'Refresh'}
+              </button>
+            </div>
+
+            {listError && (
+              <p className="status-message status-error" role="alert">
+                {listError}
+              </p>
+            )}
+
+            {!listError && isLoadingList && registrations.length === 0 ? (
+              <p className="list-empty">Loading registrations...</p>
+            ) : !listError && registrations.length === 0 ? (
+              <p className="list-empty">No registrations yet.</p>
+            ) : !listError ? (
+              <div className="table-wrap">
+                <table className="registrations-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Full Name</th>
+                      <th scope="col">Dormitory</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {registrations.map((student) => (
+                      <tr key={student.id}>
+                        <td>{student.full_name}</td>
+                        <td>{student.dormitory}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+
+            <div className="organizer-export">
               <button
                 className={`btn btn-secondary${isExporting ? ' is-loading' : ''}`}
                 type="button"
@@ -224,8 +314,8 @@ export function App() {
                 </p>
               )}
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
         <div className="footer-link">
           {isOrganizer ? (
