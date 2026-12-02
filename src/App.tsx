@@ -148,7 +148,10 @@ export function App() {
     <main className="page">
       <div className="container">
         <section className="card">
-          <h1 className="title">Guddi Adiouma Registration</h1>
+          <header className="card-header">
+            <p className="eyebrow">Dahira Touba DAUST</p>
+            <h1 className="title">Guddi Adiouma Registration</h1>
+          </header>
 
           <form className="form" onSubmit={handleRegistrationSubmit} noValidate>
             <div className="field">
@@ -182,9 +185,10 @@ export function App() {
             </div>
 
             <button
-              className="btn btn-primary"
+              className={`btn btn-primary${isSubmitting ? ' is-loading' : ''}`}
               type="submit"
               disabled={isSubmitting}
+              aria-busy={isSubmitting}
             >
               {isSubmitting ? 'Saving...' : 'Register'}
             </button>
@@ -205,10 +209,11 @@ export function App() {
           {isOrganizer && (
             <div className="organizer-bar" aria-label="Organizer controls">
               <button
-                className="btn btn-secondary"
+                className={`btn btn-secondary${isExporting ? ' is-loading' : ''}`}
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={isExporting}
+                aria-busy={isExporting}
               >
                 {isExporting ? 'Preparing PDF...' : 'Download PDF'}
               </button>
@@ -218,23 +223,24 @@ export function App() {
                   {exportError}
                 </p>
               )}
-
-              <button
-                className="discreet-link"
-                type="button"
-                onClick={handleOrganizerSignOut}
-              >
-                Sign out
-              </button>
             </div>
           )}
         </section>
 
-        {!isOrganizer && (
-          <div className="footer-link">
+        <div className="footer-link">
+          {isOrganizer ? (
             <button
               className="discreet-link"
               type="button"
+              onClick={handleOrganizerSignOut}
+            >
+              Sign out
+            </button>
+          ) : (
+            <button
+              className="discreet-link"
+              type="button"
+              aria-expanded={showSignIn}
               onClick={() => {
                 setAuthError(null);
                 setShowSignIn((open) => !open);
@@ -242,8 +248,8 @@ export function App() {
             >
               Organizer sign in
             </button>
-          </div>
-        )}
+          )}
+        </div>
 
         {!isOrganizer && showSignIn && (
           <section
@@ -297,9 +303,10 @@ export function App() {
                   Cancel
                 </button>
                 <button
-                  className="btn btn-primary"
+                  className={`btn btn-primary${isSigningIn ? ' is-loading' : ''}`}
                   type="submit"
                   disabled={isSigningIn}
+                  aria-busy={isSigningIn}
                 >
                   {isSigningIn ? 'Signing in...' : 'Sign in'}
                 </button>

@@ -5,113 +5,172 @@
 }
 
 :root {
-  --bg: #f6f6f3;
+  --bg: #f6f3ec;
   --surface: #ffffff;
-  --border: #e5e5e0;
-  --border-strong: #c8c8c0;
-  --text: #161816;
-  --muted: #6c706c;
-  --accent: #14532d;
-  --accent-hover: #0f3f22;
+  --border: #e5dfd3;
+  --border-input: #d2cbbd;
+  --border-input-hover: #b6ae9d;
+  --text: #1e2220;
+  --text-secondary: #585d59;
+  --muted: #6d716c;
+  --accent: #144d2e;
+  --accent-hover: #0f3d24;
+  --accent-active: #0b301c;
+  --accent-loading: #295e40;
+  --accent-ring: rgba(20, 77, 46, 0.22);
+  --accent-tint: #eef5f0;
   --success-bg: #eef7f1;
   --success-border: #bddbc7;
-  --success-text: #14532d;
-  --error-bg: #fdf2f2;
-  --error-border: #f3c6c6;
-  --error-text: #991b1b;
-  --radius: 12px;
-  --radius-sm: 8px;
+  --success-text: #114226;
+  --error-bg: #fdf2f1;
+  --error-border: #efc5c0;
+  --error-accent: #b42318;
+  --error-text: #8c1d15;
+  --radius-card: 16px;
+  --radius-control: 10px;
 }
 
 html,
-body,
-#root {
+body {
   margin: 0;
   padding: 0;
+  width: 100%;
   min-height: 100%;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
 }
 
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Anchors the card slightly above vertical center on desktop and allows
+   natural scrolling when mobile keyboards open without layout jumps. */
 .page {
+  width: 100%;
+  min-height: 100svh;
   min-height: 100dvh;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
+  justify-content: flex-start;
+  padding-top: max(clamp(44px, 10vh, 108px), calc(20px + env(safe-area-inset-top)));
+  padding-right: calc(20px + env(safe-area-inset-right));
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  padding-left: calc(20px + env(safe-area-inset-left));
 }
 
 .container {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .card {
   width: 100%;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 28px 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  border-radius: var(--radius-card);
+  padding: 36px 32px;
+  box-shadow:
+    0 1px 2px rgba(24, 28, 25, 0.04),
+    0 10px 28px rgba(24, 28, 25, 0.055);
+  text-align: left;
+}
+
+.card-header {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
 .title {
-  margin: 0 0 24px;
-  font-size: 1.45rem;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  margin: 0;
+  font-size: clamp(1.375rem, 5.2vw, 1.625rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
   color: var(--text);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .signin-title {
-  margin: 0 0 16px;
-  font-size: 1.05rem;
-  font-weight: 600;
+  margin: 0 0 20px;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
   color: var(--text);
 }
 
 .form {
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
+  text-align: left;
 }
 
 .field {
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .field label {
-  font-size: 0.92rem;
-  font-weight: 550;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--text);
 }
 
 .field input {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 48px;
   padding: 12px 14px;
-  font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
-  line-height: 1.3;
+  font-family: inherit;
+  font-size: 16px; /* At least 16px to prevent iOS Safari zoom on focus */
+  line-height: 1.35;
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-control);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   appearance: none;
 }
 
+.field input:hover {
+  border-color: var(--border-input-hover);
+}
+
 .field input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.14);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .btn {
@@ -119,27 +178,38 @@ body,
   align-items: center;
   justify-content: center;
   width: 100%;
+  min-width: 0;
   min-height: 48px;
-  padding: 12px 18px;
+  padding: 12px 20px;
+  font-family: inherit;
   font-size: 1rem;
   font-weight: 600;
-  line-height: 1.2;
-  border-radius: var(--radius-sm);
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  border-radius: var(--radius-control);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.08s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .btn:focus-visible,
 .discreet-link:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .btn:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  cursor: not-allowed;
+}
+
+.btn.is-loading {
+  cursor: progress;
 }
 
 .btn-primary {
@@ -152,99 +222,193 @@ body,
   background: var(--accent-hover);
 }
 
+.btn-primary:active:not(:disabled) {
+  background: var(--accent-active);
+  transform: translateY(0.5px);
+}
+
+.btn-primary:disabled,
+.btn-primary.is-loading {
+  background: var(--accent-loading);
+  color: rgba(255, 255, 255, 0.92);
+}
+
 .btn-secondary {
-  background: #ffffff;
+  background: var(--surface);
   color: var(--accent);
   border-color: var(--accent);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--success-bg);
+  background: var(--accent-tint);
+}
+
+.btn-secondary:active:not(:disabled) {
+  background: #e1eee5;
+  transform: translateY(0.5px);
+}
+
+.btn-secondary:disabled,
+.btn-secondary.is-loading {
+  background: var(--accent-tint);
+  color: var(--accent-loading);
+  border-color: #88ab95;
 }
 
 .btn-ghost {
-  background: #f2f2ee;
+  background: #f2eee6;
   color: var(--text);
+  border-color: var(--border);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: #e6e6e0;
+  background: #e8e2d7;
+}
+
+.btn-ghost:active:not(:disabled) {
+  background: #dfd8ca;
 }
 
 .status-message {
+  width: 100%;
+  min-width: 0;
   margin: 0;
-  padding: 11px 14px;
-  font-size: 0.94rem;
-  line-height: 1.35;
-  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-control);
   border: 1px solid transparent;
+  border-left-width: 3px;
 }
 
 .status-success {
   background: var(--success-bg);
   border-color: var(--success-border);
+  border-left-color: var(--accent);
   color: var(--success-text);
 }
 
 .status-error {
   background: var(--error-bg);
   border-color: var(--error-border);
+  border-left-color: var(--error-accent);
   color: var(--error-text);
 }
 
 .organizer-bar {
-  margin-top: 22px;
-  padding-top: 18px;
+  margin-top: 24px;
+  padding-top: 24px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .footer-link {
-  text-align: center;
+  display: flex;
+  justify-content: center;
 }
 
 .discreet-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
   background: none;
   border: none;
-  padding: 6px 10px;
-  font-size: 0.82rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--muted);
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
+  transition: color 0.15s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .discreet-link:hover {
   color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .organizer-signin-card {
-  padding: 22px 24px;
+  padding: 28px 32px;
 }
 
 .signin-actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
+  margin-top: 4px;
 }
 
 .signin-actions .btn {
+  flex: 1 1 0;
   margin-top: 0;
+  padding-inline: 14px;
 }
 
-@media (max-width: 480px) {
+/* Mobile portrait & narrow screens */
+@media (max-width: 520px) {
   .page {
-    padding: 20px 14px;
+    padding-top: max(24px, calc(16px + env(safe-area-inset-top)));
+    padding-right: calc(18px + env(safe-area-inset-right));
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    padding-left: calc(18px + env(safe-area-inset-left));
   }
 
   .card {
-    padding: 24px 18px;
+    padding: 26px 20px;
+  }
+
+  .card-header {
+    margin-bottom: 22px;
+  }
+
+  .form {
+    gap: 18px;
   }
 
   .organizer-signin-card {
-    padding: 20px 18px;
+    padding: 22px 20px;
+  }
+}
+
+/* Very small phones (e.g. 320px width) */
+@media (max-width: 340px) {
+  .page {
+    padding-right: calc(16px + env(safe-area-inset-right));
+    padding-left: calc(16px + env(safe-area-inset-left));
+  }
+
+  .card,
+  .organizer-signin-card {
+    padding: 22px 16px;
+  }
+
+  .signin-actions {
+    flex-direction: column-reverse;
+  }
+}
+
+/* Short viewports (mobile landscape & compact laptop windows) */
+@media (max-height: 640px) {
+  .page {
+    padding-top: max(20px, calc(14px + env(safe-area-inset-top)));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .card {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .card-header {
+    margin-bottom: 20px;
   }
 }
